@@ -150,6 +150,12 @@ pipeline {
                     // Run Maven build with OWASP Dependency Check
                     try {
                         sh '''
+                            # Pass the NVD API key only when it is configured
+                            NVD_API_ARG=""
+                            if [ -n "\${NVD_API_KEY}" ]; then
+                                NVD_API_ARG="-DnvdApiKey=\${NVD_API_KEY}"
+                            fi
+
                             # Run Maven with OWASP Dependency Check plugin via Docker
                             docker run --rm \\
                                 -v "\$(pwd):/src" \\
@@ -158,7 +164,7 @@ pipeline {
                                 maven:3.9-eclipse-temurin-11 \\
                                 mvn clean package \\
                                   org.owasp:dependency-check-maven:check \\
-                                  -DnvdApiKey="\${NVD_API_KEY}" \\
+                                  \${NVD_API_ARG} \\
                                   -DskipTests
                         '''
                         
@@ -193,10 +199,15 @@ pipeline {
                         // Fallback: Try to build without dependency check
                         sh '''
                             echo "Attempting standard build without dependency check..."
-                            mvn clean package -DskipTests || echo "Standard build also failed"
+                            docker run --rm \\
+                                -v "\$(pwd):/src" \\
+                                -v "\${HOME}/.m2:/root/.m2" \\
+                                -w /src \\
+                                maven:3.9-eclipse-temurin-11 \\
+                                mvn clean package -DskipTests || echo "Standard build also failed"
                             
                             # Check for JAR
-                            if [ -f "target/*.jar" ]; then
+                            if ls target/*.jar 1>/dev/null 2>&1; then
                                 echo "JAR file created (dependency check skipped)"
                                 ls -la target/*.jar
                             else

@@ -108,7 +108,8 @@
             <plugin>
                 <groupId>org.owasp</groupId>
                 <artifactId>dependency-check-maven</artifactId>
-                <version>13.0.0</version>
+                <!-- Pin scanner version: 13.0.0 fails when no NVD API key is configured -->
+                <version>12.2.2</version>
                 <executions>
                     <execution>
                         <goals>

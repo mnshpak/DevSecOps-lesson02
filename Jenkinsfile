@@ -16,7 +16,7 @@ pipeline {
         // Network settings
         REGISTRY_HOST = credentials('registry-host-ip')
         APP_NAME = 'vulnerable-app'
-        MYSQL_IMAGE = "${REGISTRY_HOST}/mysql:5.7"
+        MYSQL_IMAGE = "${REGISTRY_HOST}/mysql:8.0"
         
         // Project settings
         GIT_REPO = credentials('git-repo-link')
@@ -75,7 +75,7 @@ pipeline {
                             docker run --rm -v "$(pwd)/src:/src:ro" \\
                                             -v "$(pwd):/results" \\
                                             -v "$(pwd)/.semgrep-rules:/semgrep-rules:ro" \\
-                                returntocorp/semgrep:latest \\
+                                semgrep/semgrep:latest \\
                                 semgrep scan \\
                                 --config=/semgrep-rules \\
                                 --text \\
@@ -155,7 +155,7 @@ pipeline {
                                 -v "\$(pwd):/src" \\
                                 -v "\${HOME}/.m2:/root/.m2" \\
                                 -w /src \\
-                                maven:3.8-openjdk-11 \\
+                                maven:3.9-eclipse-temurin-11 \\
                                 mvn clean package \\
                                   org.owasp:dependency-check-maven:check \\
                                   -DnvdApiKey="\${NVD_API_KEY}" \\
